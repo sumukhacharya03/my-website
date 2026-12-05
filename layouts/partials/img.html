@@ -11,6 +11,7 @@
     w       (required) intrinsic width in CSS px at 1x
     h       (optional) height in CSS px — when set, the image is cropped to
                        exactly w x h; when omitted, aspect ratio is preserved
+    crop    (optional) Hugo Crop spec applied before resizing, e.g. "960x1280 TopRight"
     class   (optional) class attribute
     loading (optional) "lazy" (default) or "eager"
 
@@ -18,18 +19,22 @@
   evaluates both branches and would run Fill on aspect-preserving images.
 */ -}}
 
-{{- $path    := .path -}}
-{{- $alt     := .alt | default "" -}}
-{{- $w       := int .w -}}
-{{- $h       := int (.h | default 0) -}}
-{{- $class   := .class | default "" -}}
-{{- $loading := .loading | default "lazy" -}}
+{{- $path     := .path -}}
+{{- $alt      := .alt | default "" -}}
+{{- $w        := int .w -}}
+{{- $h        := int (.h | default 0) -}}
+{{- $cropSpec := .crop | default "" -}}
+{{- $class    := .class | default "" -}}
+{{- $loading  := .loading | default "lazy" -}}
 {{- $decorative := .decorative | default false -}}
 
 {{- $sharpen := images.UnsharpMask 0.7 0.7 0.02 -}}
 
 {{- with resources.Get $path -}}
   {{- $src := . -}}
+  {{- if $cropSpec -}}
+    {{- $src = $src.Crop $cropSpec -}}
+  {{- end -}}
   {{- $crop := gt $h 0 -}}
 
   {{- /* 1x */ -}}
