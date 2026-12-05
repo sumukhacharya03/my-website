@@ -339,6 +339,60 @@
   }
 
   /* ---------------------------------------------------------------------
+     Hero portrait: gentle 3D tilt and warm specular sheen under a mouse
+     pointer. Skipped under reduced motion, on touch devices, and whenever
+     the scroll dissolve is active.
+     --------------------------------------------------------------------- */
+  var portrait = document.querySelector('[data-field="portrait"]');
+  var portraitFrame = portrait ? portrait.querySelector("[data-portrait-frame]") : null;
+
+  if (
+    portrait &&
+    portraitFrame &&
+    !reduceMotion.matches &&
+    window.matchMedia("(hover: hover)").matches
+  ) {
+    var tiltRaf = 0;
+    var lastX = 0;
+    var lastY = 0;
+
+    function applyTilt() {
+      tiltRaf = 0;
+      if (portraitFrame.classList.contains("is-dissolving")) return;
+      var box = portrait.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      var nx = Math.min(Math.max((lastX - box.left) / box.width, 0), 1);
+      var ny = Math.min(Math.max((lastY - box.top) / box.height, 0), 1);
+      var rx = (0.5 - ny) * 7;
+      var ry = (nx - 0.5) * 7;
+
+      portraitFrame.classList.add("is-tilting");
+      portraitFrame.style.setProperty("--rx", rx.toFixed(2) + "deg");
+      portraitFrame.style.setProperty("--ry", ry.toFixed(2) + "deg");
+      portraitFrame.style.setProperty("--px", (nx * 100).toFixed(1) + "%");
+      portraitFrame.style.setProperty("--py", (ny * 100).toFixed(1) + "%");
+    }
+
+    portrait.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "mouse") return;
+      if (portraitFrame.classList.contains("is-dissolving")) return;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (!tiltRaf) tiltRaf = window.requestAnimationFrame(applyTilt);
+    });
+
+    portrait.addEventListener("pointerleave", function () {
+      if (tiltRaf) {
+        window.cancelAnimationFrame(tiltRaf);
+        tiltRaf = 0;
+      }
+      portraitFrame.classList.remove("is-tilting");
+      portraitFrame.style.setProperty("--rx", "0deg");
+      portraitFrame.style.setProperty("--ry", "0deg");
+    });
+  }
+
+  /* ---------------------------------------------------------------------
      Terminal
      Command data is rendered by Hugo into window.__TERMINAL__, so the
      commands always reflect the real site menu — nothing is hard-coded here.

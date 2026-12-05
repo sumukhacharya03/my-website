@@ -44,19 +44,23 @@
             </nav>
         </div>
 
-        {{- /* The particle field (js/field.js) draws the portrait into this box
-               from the small copy in data-field-src, and breaks it up into
-               stars on scroll. The <img> is what shows when the field is not
-               running. Decorative either way: the name is right beside it. */}}
+        {{- /* Crisp framed portrait at rest; the particle field (js/field.js)
+               samples the same cropped photo from data-field-src and dissolves
+               it into real-coloured particles -> stars on scroll. Decorative
+               either way: the name is right beside it. */}}
+        {{- $portraitCrop := "960x1280 TopRight" -}}
         <div class="hero__portrait" data-field="portrait"
-             {{- with resources.Get "images/profile/me2.jpg" }} data-field-src="{{ (.Fill "240x320 Smart").RelPermalink }}"{{ end }}>
-            {{ partial "img.html" (dict
-                "path"       "images/profile/me2.jpg"
-                "alt"        ""
-                "w"          420
-                "h"          560
-                "decorative" true
-                "loading"    "eager") }}
+             {{- with resources.Get "images/profile/me2.jpg" }} data-field-src="{{ ((.Crop $portraitCrop).Fill "240x320 Smart").RelPermalink }}"{{ end }}>
+            <div class="hero__portrait-frame" data-portrait-frame>
+                {{ partial "img.html" (dict
+                    "path"       "images/profile/me2.jpg"
+                    "crop"       $portraitCrop
+                    "alt"        ""
+                    "w"          420
+                    "h"          560
+                    "decorative" true
+                    "loading"    "eager") }}
+            </div>
             {{ partial "doodle.html" "planet" }}
         </div>
     </div>
