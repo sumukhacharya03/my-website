@@ -1,6 +1,6 @@
 # Sumukh Acharya: Personal Website
 
-Portfolio site built with [Hugo](https://gohugo.io). Live at <https://sumukh-acharya.vercel.app>.
+Portfolio site built with [Hugo](https://gohugo.io). Live at <https://sumukhacharya.com>.
 
 ## Run locally
 
