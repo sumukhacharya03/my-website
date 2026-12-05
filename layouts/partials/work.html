@@ -1,0 +1,42 @@
+{{- /*
+  Timing-board cards in two staggered columns, with a handwritten note pinned between
+  them that names the year of the card in view (css: .work__*, js: site.js).
+
+  Called with the pages to show, already in order. Used by the homepage and
+  by each section's list page.
+*/ -}}
+{{- $kinds := dict "experience" "Experience" "projects" "Project" "posts" "Blog" -}}
+<div class="work__grid">
+    <div class="work__pin" aria-hidden="true">
+        <div class="work__note">
+            <span class="work__note-label">you are in</span>
+            <span class="work__year" data-work-year>{{ (index . 0).Date.Format "2006" }}</span>
+            {{ partial "doodle.html" "knight" }}
+        </div>
+    </div>
+
+    <ol class="work__list">
+        {{- range $i, $entry := . }}
+        <li class="work__item reveal" data-year="{{ .Date.Format "2006" }}">
+            <a class="work__card" href="{{ .RelPermalink }}">
+                {{- with .Params.image }}
+                <span class="work__print">
+                    {{ partial "img.html" (dict "path" . "alt" "" "w" 520 "decorative" true) }}
+                </span>
+                {{- end }}
+                <span class="work__body">
+                    <span class="work__meta">
+                        <span class="work__index" aria-hidden="true">{{ printf "P%d" (add $i 1) }}</span>
+                        <span class="work__kind">{{ index $kinds .Section | default (humanize .Section) }}</span>
+                        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (default "Jan 2, 2006" site.Params.dateform) }}</time>
+                    </span>
+                    <span class="work__name">{{ .Title }}</span>
+                    {{- with .Params.description }}
+                    <span class="work__desc">{{ . }}</span>
+                    {{- end }}
+                </span>
+            </a>
+        </li>
+        {{- end }}
+    </ol>
+</div>

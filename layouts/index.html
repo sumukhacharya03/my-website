@@ -1,0 +1,227 @@
+{{ define "main" }}
+{{- $first := index (split .Site.Title " ") 0 -}}
+{{- $prompt := printf "%s@tensor" (lower $first) -}}
+
+{{- /* Sections that carry dated entries, newest first. */ -}}
+{{- $feed := where .Site.RegularPages "Section" "in" (slice "experience" "projects" "posts") -}}
+
+{{- /* menu identifier -> content path, so cards can reuse existing front matter */ -}}
+{{- $paths := dict "about" "/about" "experience" "/experience" "projects" "/projects" "blogs" "/posts" "photography" "/photography" -}}
+
+{{- /* What each Explore polaroid shows: a photo where the section has one,
+       a doodle where it does not. */ -}}
+{{- $pics := dict "about" "images/profile/me1.jpg" "projects" "images/projects/grid-pulse.png" "photography" "images/photography/photo1.jpg" -}}
+{{- $doodles := dict "experience" "loss" "blogs" "rocket" -}}
+
+<!-- ============================= Hero ============================= -->
+<section class="hero" data-lap>
+    <div class="shell hero__inner">
+        <div class="hero__text">
+            {{- /* Start lights: come on one by one, then go out (site.js). */}}
+            <div class="lights" data-lights aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <h1 class="hero__title">{{ .Site.Title }}</h1>
+
+            {{- with .Site.Params.homeSubtitle }}
+            {{- $parts := split . " @ " }}
+            <p class="hero__subtitle">
+                {{- index $parts 0 }}{{ if gt (len $parts) 1 }} <span class="hero__at">@ {{ index $parts 1 }}</span>{{ end -}}
+            </p>
+            {{- end }}
+
+            {{- with .Site.Params.social }}
+            <div class="social-links">
+                {{ partial "social-icons.html" . }}
+            </div>
+            {{- end }}
+
+            <nav class="hero__nav" aria-label="Shortcuts">
+                <a href="{{ "/about" | relURL }}">about&nbsp;&rarr;</a>
+                <span class="sep" aria-hidden="true">&middot;</span>
+                <a href="#proof-of-work">proof-of-work&nbsp;&darr;</a>
+            </nav>
+        </div>
+
+        {{- /* The particle field (js/field.js) draws the portrait into this box
+               from the small copy in data-field-src, and breaks it up into
+               stars on scroll. The <img> is what shows when the field is not
+               running. Decorative either way: the name is right beside it. */}}
+        <div class="hero__portrait" data-field="portrait"
+             {{- with resources.Get "images/profile/me2.jpg" }} data-field-src="{{ (.Fill "240x320 Smart").RelPermalink }}"{{ end }}>
+            {{ partial "img.html" (dict
+                "path"       "images/profile/me2.jpg"
+                "alt"        ""
+                "w"          420
+                "h"          560
+                "decorative" true
+                "loading"    "eager") }}
+            {{ partial "doodle.html" "planet" }}
+        </div>
+    </div>
+</section>
+
+<!-- =========================== Terminal =========================== -->
+<section class="terminal-section" aria-labelledby="terminal-heading" data-lap>
+    <div class="shell">
+        <h2 id="terminal-heading" class="visually-hidden">Interactive terminal</h2>
+
+        <p class="terminal__note">psst &mdash; try <code>ls projects</code></p>
+
+        <div class="terminal" id="terminal">
+            <div class="terminal__bar" aria-hidden="true">
+                <div class="terminal__dots">
+                    <span class="terminal__dot red"></span>
+                    <span class="terminal__dot yellow"></span>
+                    <span class="terminal__dot green"></span>
+                </div>
+                <span class="terminal__name">{{ $prompt }} — bash</span>
+            </div>
+
+            <div class="terminal__body">
+                <div id="terminal-history" aria-live="polite">
+                    <div class="terminal__line">
+                        <span class="terminal__prompt"><span class="user">{{ $prompt }}</span>:<span class="dir">~</span>$</span>
+                        <span>whoami</span>
+                    </div>
+                    <p class="terminal__out">{{ .Site.Title }}</p>
+                    {{- with .Site.Params.homeSubtitle }}
+                    <p class="terminal__out">{{ . }}</p>
+                    {{- end }}
+                </div>
+
+                <div class="terminal__inputline">
+                    <span class="terminal__prompt" aria-hidden="true"><span class="user">{{ $prompt }}</span>:<span class="dir">~</span>$</span>
+                    <label class="visually-hidden" for="terminal-input">Type a terminal command</label>
+                    <input class="terminal__input" id="terminal-input" type="text"
+                           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                </div>
+            </div>
+        </div>
+
+        <p class="terminal__hint">
+            Type <code>help</code> to see everything it can do.
+        </p>
+    </div>
+
+    {{- /* Each section also carries its pages, so `ls <section>` and
+           `cd <section>/<page>` work against the real site. */ -}}
+    {{- $sections := slice -}}
+    {{- range .Site.Menus.main -}}
+        {{- $items := slice -}}
+        {{- with index $paths .Identifier -}}
+            {{- with site.GetPage . -}}
+                {{- range .RegularPages -}}
+                    {{- $items = $items | append (dict "name" .Title "slug" (lower (path.Base .RelPermalink)) "url" .RelPermalink) -}}
+                {{- end -}}
+            {{- end -}}
+        {{- end -}}
+        {{- $sections = $sections | append (dict "name" .Name "slug" (lower (path.Base .URL)) "url" (.URL | relURL) "items" $items) -}}
+    {{- end -}}
+    {{- $whoami := slice .Site.Title -}}
+    {{- with .Site.Params.homeSubtitle }}{{ $whoami = $whoami | append . }}{{ end -}}
+    <script>window.__TERMINAL__ = {{ dict "prompt" $prompt "sections" $sections "whoami" $whoami }};</script>
+</section>
+
+<!-- =========================== Explore ============================ -->
+<section class="section" aria-labelledby="explore-heading" data-lap>
+    <div class="shell">
+        <div class="section__head">
+            {{ partial "doodle.html" "camera" }}
+            <h2 class="section__title" id="explore-heading">Explore</h2>
+            <p class="section__lead">Five places to go from here.</p>
+        </div>
+
+        <ul class="polaroids">
+            {{- range .Site.Menus.main }}
+            {{- $p := "" }}{{ with index $paths .Identifier }}{{ $p = site.GetPage . }}{{ end }}
+            <li>
+                <a class="polaroid" href="{{ .URL | relURL }}">
+                    <span class="polaroid__pic">
+                        {{- with index $pics .Identifier }}
+                        {{ partial "img.html" (dict "path" . "alt" "" "w" 400 "h" 400 "decorative" true) }}
+                        {{- else }}
+                        {{ partial "doodle.html" (index $doodles .Identifier) }}
+                        {{- end }}
+                    </span>
+                    <span class="polaroid__name">{{ .Name }}</span>
+                    <span class="polaroid__count">
+                        {{- with $p }}{{ $n := len .RegularPages }}{{ if gt $n 0 }}{{ $n }} {{ cond (eq $n 1) "entry" "entries" }}{{ end }}{{ end -}}
+                    </span>
+                </a>
+            </li>
+            {{- end }}
+        </ul>
+    </div>
+</section>
+
+<!-- ========================= Proof of work ======================== -->
+<section class="section work" id="proof-of-work" aria-labelledby="pow-heading" data-lap>
+    <div class="shell">
+        <div class="section__head">
+            <h2 class="section__title" id="pow-heading">Proof of work</h2>
+            <p class="section__lead">
+                Experience, projects and writing, in <em>reverse chronological order</em>.
+            </p>
+        </div>
+
+        {{- if $feed }}
+        {{ partial "work.html" $feed.ByDate.Reverse }}
+        {{- else }}
+        <p class="empty-state">Nothing here yet.</p>
+        {{- end }}
+    </div>
+</section>
+
+<!-- ============================ Closing =========================== -->
+<section class="closing" aria-labelledby="closing-heading" data-lap>
+    <div class="shell">
+        {{- /* The particle field assembles this car out of the stars at the
+               end of the page. It reads the shape straight from this drawing:
+               lighter fills become brighter points. A generic open-wheel
+               racer, not any real team's car. */}}
+        <div class="closing__car" data-field="car" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" width="600" height="200">
+                <rect x="40" y="52" width="14" height="76" fill="#bbb"/>
+                <path d="M40 52 H110 V64 H54 Z" fill="#bbb"/>
+                <path d="M96 64 H108 L120 96 H104 Z" fill="#999"/>
+                <path d="M70 128 L88 96 L150 92 L215 70 L250 66 L290 84 L400 104 L520 126 L575 138 V150 H92 Z" fill="#f2f2f2"/>
+                <path d="M215 70 L232 50 H262 L250 66 Z" fill="#ccc"/>
+                <rect x="170" y="150" width="250" height="8" fill="#888"/>
+                <path d="M505 146 H590 V158 H505 Z" fill="#bbb"/>
+                <rect x="580" y="128" width="10" height="30" fill="#bbb"/>
+                <path d="M262 84 Q290 58 330 92" fill="none" stroke="#999" stroke-width="6"/>
+                <circle cx="285" cy="76" r="13" fill="#fff"/>
+                <circle cx="130" cy="140" r="38" fill="#666"/>
+                <circle cx="130" cy="140" r="14" fill="#ddd"/>
+                <circle cx="455" cy="140" r="38" fill="#666"/>
+                <circle cx="455" cy="140" r="14" fill="#ddd"/>
+            </svg>
+        </div>
+
+        <h2 class="closing__title" id="closing-heading">Let's connect</h2>
+        <p class="closing__lead">Want the short version? The whole thing on one page.</p>
+
+        <a class="button" href="{{ "resume.pdf" | relURL }}" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            Résumé <span class="visually-hidden">(PDF, opens in a new tab)</span>
+        </a>
+
+        {{- /* The same profiles as the icons in the hero, as words. The résumé
+               has its own button just above, so it is left out here. */}}
+        <ul class="closing__links">
+            {{- range .Site.Params.social }}
+            {{- if ne .name "cv" }}
+            <li><a href="{{ .url }}" target="_blank" rel="me noopener noreferrer">{{ .name }}<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+            {{- end }}
+            {{- end }}
+        </ul>
+    </div>
+</section>
+{{ end }}

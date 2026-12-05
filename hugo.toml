@@ -1,0 +1,95 @@
+baseURL = 'https://sumukh-acharya.vercel.app'
+languageCode = 'en-us'
+title = 'Sumukh Acharya'
+theme = 'hello-friend-ng'
+
+[params]
+  dateform        = "Jan 2, 2006"
+  dateformShort   = "Jan 2"
+  dateformNum     = "2006-01-02"
+  dateformNumTime = "2006-01-02 15:04 -0700"
+
+  # Set the homepage to look like a profile
+  homeSubtitle = "Machine Learning Engineer @ tvam Technologies"
+
+  # Footer
+  [params.footer]
+    copyright = 'Sumukh Acharya | sumukh.acharya@gmail.com'
+
+  # --- LOGO SETTINGS (Top Left) ---
+  [params.logo]
+    logoText     = "Hola"
+    logoHomeLink = "/"
+    # cursor = false  # Uncomment this to remove the blinking cursor
+
+  # --- SOCIAL ICONS ---
+  [[params.social]]
+    name = "linkedin"
+    url  = "https://www.linkedin.com/in/sumukh-acharya/"
+
+  [[params.social]]
+    name = "leetcode"
+    url = "https://leetcode.com/u/SumukhAcharya07/" 
+
+  [[params.social]]
+    name = "cv"
+    url  = "/resume.pdf"
+  
+  [[params.social]]
+    name = "vsco"
+    url = "https://vsco.co/sumukhacharya/gallery"
+
+# The Menu Navigation
+[menu]
+  [[menu.main]]
+    identifier = "about"
+    name       = "About Me"
+    url        = "/about"
+    weight     = 1
+
+  [[menu.main]]
+    identifier = "experience"
+    name       = "Experience"
+    url        = "/experience"
+    weight     = 2
+
+  [[menu.main]]
+    identifier = "projects"
+    name       = "Projects"
+    url        = "/projects"
+    weight     = 3
+  
+  [[menu.main]]
+    identifier = "blogs"
+    name = "Blogs"
+    url = "/blogs"
+    weight = 4
+  
+  [[menu.main]]
+    identifier = "photography"
+    name       = "Photography"
+    url        = "/photography"
+    weight     = 5
+    
+# Enable HTML for custom image styling (if needed later)
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+# --- IMAGE PROCESSING ---
+# Lanczos resampling + high quality, so downscaled photos stay sharp instead
+# of relying on the browser's cheap in-page scaling.
+[imaging]
+  quality        = 90
+  resampleFilter = "Lanczos"
+  anchor         = "Smart"
+
+# Mount static/ into assets/ as well, so images that live in static/ can go
+# through Hugo's image pipeline without being moved or duplicated.
+[module]
+  [[module.mounts]]
+    source = "assets"
+    target = "assets"
+  [[module.mounts]]
+    source = "static"
+    target = "assets"

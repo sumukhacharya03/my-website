@@ -1,0 +1,6 @@
+{{- /* The doodle that sits beside a page's heading: one per section, or per
+       top-level page (about, photography). Pages outside the list get none. */ -}}
+{{- $doodles := dict "about" "planet" "experience" "loss" "projects" "knight" "posts" "rocket" "photography" "camera" -}}
+{{- $key := .Section -}}
+{{- if not $key }}{{ with .File }}{{ $key = .ContentBaseName }}{{ end }}{{ end -}}
+{{- with index $doodles $key }}{{ partial "doodle.html" . }}{{ end -}}
